@@ -34,3 +34,10 @@ type Order struct {
 	CreatedAt time.Time   `gorm:"column:created_at" json:"created_at"`          // 下单时间 GORM 自动写入；DB 默认值兜底
 	UpdatedAt time.Time   `gorm:"column:updated_at" json:"updated_at"`          // 状态变更时间 GORM 自动写入；DB 默认值兜底
 }
+
+// CreateOderRequest 下单接口的请求体(只描述客户端能传什么)
+type CreateOrderRequest struct {
+	UserID    uint64 `json:"user_id" binding:"required"`    // 下单用户，从上下文来
+	ProductID uint64 `json:"product_id" binding:"required"` //商品ID
+	Quantity  int    `json:"quantity" binding:"required"`   //购买数量，不用设上限，没人下那么多单
+}
