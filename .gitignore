@@ -53,6 +53,8 @@ config.local.yaml
 *.log
 tmp/
 
+# ---- air工具文件 ----
+.air.toml
 # ---- 注意：不要忽略下面这些，它们是项目的一部分 ----
 # go.mod  / go.sum   -> 依赖清单，必须提交，否则别人拉不下来
 # migrations/        -> 建表 SQL，必须提交

@@ -1,11 +1,11 @@
 package main
 
 import (
-	"context"
-	"errors"
-	"fmt"
+	"context" // 上下文处理
+	"errors"  // 错误信息
+	"fmt"     // 格式化输入输出
 
-	"gorm.io/gorm"
+	"gorm.io/gorm" // ORM(关系对象映射)库
 )
 
 // 在repo这个存储着数据库一些信息的文件里面把GORM 的会话/连接池对象作为了这个结构体字段保存
@@ -13,22 +13,22 @@ type ProductRepo struct {
 	db *gorm.DB
 }
 
-// 将句柄传入到repo里面，返回一个新的指针
+// 注入依赖
 func NewProductRepo(db *gorm.DB) *ProductRepo {
 	return &ProductRepo{db: db}
 }
 
-// 先定义了一个空商品切片，WithContext对句柄进行包装，Find函数查询数据库里面的products表，把结果放到products切片里面，最后返回这个切片和错误信息
+// 获取商品列表
 func (r *ProductRepo) ListProducts(ctx context.Context) ([]Product, error) {
-	var products []Product
-	err := r.db.WithContext(ctx).Find(&products).Error
+	var products []Product                             //定义一个空商品切片
+	err := r.db.WithContext(ctx).Find(&products).Error // 传入上下文信息方便及时终止，.Find查询所有满足条件的数据
 	if err != nil {
 		return nil, fmt.Errorf("seckill databases,products table: %w", err) // 错误路径：nil + 包装后的错误
 	}
 	return products, nil
 }
 
-// 做什么：按主键查单个商品；返回 商品 / 找没找到 / 真错误 三样东西
+// 查单个商品
 func (r *ProductRepo) GetProductByID(ctx context.Context, id uint64) (Product, bool, error) {
 	var product Product // 承接数据库返回的那一行
 	// First 按主键查一条；查不到时 GORM 会返回固定的错误值 gorm.ErrRecordNotFound
