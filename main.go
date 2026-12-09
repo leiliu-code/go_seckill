@@ -1,8 +1,9 @@
 package main
 
 import (
-	"fmt" // 格式化输入输出
-	"os"  // 操作系统交互库
+	"fmt"  // 格式化输入输出
+	"os"   // 操作系统交互库
+	"time" // 时间包
 
 	"github.com/gin-gonic/gin" // web框架gin
 	"gorm.io/driver/mysql"     // gorm的MySQL驱动包
@@ -25,6 +26,15 @@ func main() {
 	repo := NewProductRepo(db)                  // 注入依赖，repo依赖db
 	service := NewOrderService(repo)            // 注入依赖，service依赖repo
 	handler := NewProductHandler(repo, service) // 注入依赖，handler依赖repo和service
+
+	// 配置连接池
+	sqlDB, err := db.DB() // gorm.DB 只是壳，底层是 database/sql 的 *sql.DB
+	if err != nil {
+		panic(err)
+	}
+	sqlDB.SetMaxOpenConns(50)           // 同时最多 50 个连接，超出排队
+	sqlDB.SetMaxIdleConns(20)           // 空闲池留 20 个，避免反复建连
+	sqlDB.SetConnMaxLifetime(time.Hour) // 单连接最长活 1 小时
 
 	r := gin.Default()                            // 创建一个gin的默认实例，引擎engine，自带日志和恢复中间件
 	r.GET("/api/v1/products", handler.List)       // 路由，获取商品信息
